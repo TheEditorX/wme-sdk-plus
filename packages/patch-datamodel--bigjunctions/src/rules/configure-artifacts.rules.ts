@@ -1,14 +1,18 @@
 import { polygon } from '@turf/helpers';
 import { SdkPatcherRule, SdkPatcherRuleOperationArgs } from '@wme-enhanced-sdk/sdk-patcher';
-import { captureAsyncActions, drawFeature, scrapeDeleteObjectAction } from '@wme-enhanced-sdk/wme-utils';
+import { captureAsyncActions, drawFeature, findDrawerMenuItem, scrapeDeleteObjectAction } from '@wme-enhanced-sdk/wme-utils';
 import { ADD_BIG_JUNCTION_ACTION, BIG_JUNCTION_DM, DELETE_BIG_JUNCTION_ACTION } from '../artifact-symbols.js';
 
 export default [
   {
     async install(args: SdkPatcherRuleOperationArgs) {
-      const drawBigJunctionMenuItem = document.querySelector('#drawer wz-menu > wz-menu-sub-menu:nth-child(1) > wz-menu-item:nth-of-type(4)');
-      if (!drawBigJunctionMenuItem || !(drawBigJunctionMenuItem instanceof HTMLElement))
-        throw new Error('Unable to find school zone drawing menu item');
+      const drawBigJunctionMenuItem = findDrawerMenuItem({
+        testId: 'roads-junction-box-button',
+        childSelector: 'i.w-icon-intersection',
+      });
+      if (!drawBigJunctionMenuItem) {
+        throw new Error('Unable to find junction box drawing menu item');
+      }
 
       const [addedAction] = await captureAsyncActions(async () => {
         await drawFeature(
