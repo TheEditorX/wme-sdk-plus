@@ -1,5 +1,5 @@
 import { DefinePropertyRule, SdkPatcherRule } from '@wme-enhanced-sdk/sdk-patcher';
-import { captureAsyncActions, drawFeature, pushUpdateObjectAction } from '@wme-enhanced-sdk/wme-utils';
+import { captureAsyncActions, drawFeature, findDrawerMenuItem, pushUpdateObjectAction } from '@wme-enhanced-sdk/wme-utils';
 import { polygon } from '@turf/helpers';
 import { AddSchoolZoneArgs } from './lib/args/add-school-zone-args.js';
 import { createPermanentHazard } from './lib/create-permanent-hazard.js';
@@ -15,9 +15,13 @@ let AddPermanentHazard: any, PermanentHazard: any;
 export default [
   {
     async install() {
-      const schoolZoneMenuItem = document.querySelector('#drawer wz-menu > wz-menu-sub-menu:nth-child(3) > wz-menu-item:nth-of-type(2)');
-      if (!schoolZoneMenuItem || !(schoolZoneMenuItem instanceof HTMLElement))
+      const schoolZoneMenuItem = findDrawerMenuItem({
+        testId: 'school-zone-button',
+        childSelector: 'wz-icon[name="school-zone"]',
+      });
+      if (!schoolZoneMenuItem) {
         throw new Error('Unable to find school zone drawing menu item');
+      }
 
       const [addedAction] = await captureAsyncActions(async () => {
         await drawFeature(
